@@ -38,10 +38,8 @@ export function NicknameEditor({ value, onChange }: Props) {
               accessibilityRole="button"
               accessibilityState={{ selected }}
               onPress={() => onChange(name)}
-              style={[
-                styles.chip,
-                { backgroundColor: selected ? theme.text : theme.backgroundElement },
-              ]}>
+              style={[styles.chip, { backgroundColor: selected ? theme.text : theme.backgroundElement }]}
+            >
               <ThemedText type="small" style={{ color: selected ? theme.background : theme.text }}>
                 {name}
               </ThemedText>

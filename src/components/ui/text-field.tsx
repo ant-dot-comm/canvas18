@@ -10,7 +10,11 @@ export function TextField({ style, ...rest }: TextInputProps) {
       placeholderTextColor={theme.textSecondary}
       style={[
         styles.input,
-        { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+        {
+          color: theme.text,
+          backgroundColor: theme.backgroundElement,
+          borderColor: theme.backgroundSelected,
+        },
         style,
       ]}
       {...rest}

@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 
 export type Profile = {
@@ -67,6 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
+      // Cached server data belongs to the account that fetched it: drop it when that account leaves.
+      if (event === 'SIGNED_OUT') queryClient.clear();
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
         loadProfile(next);
       }
@@ -108,7 +111,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         refreshProfile,
         updateProfile,
         signOut,
-      }}>
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

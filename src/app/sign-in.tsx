@@ -106,7 +106,11 @@ export default function SignInScreen() {
   const verifyCode = () =>
     run('verify', async () => {
       if (!codeSentTo) return;
-      const { error } = await supabase.auth.verifyOtp({ email: codeSentTo, token: code.trim(), type: 'email' });
+      const { error } = await supabase.auth.verifyOtp({
+        email: codeSentTo,
+        token: code.trim(),
+        type: 'email',
+      });
       if (error) throw new Error('That code didn\u2019t match. Check the latest email and try again.');
     });
 
@@ -135,7 +139,12 @@ export default function SignInScreen() {
                   maxLength={6}
                   autoFocus
                 />
-                <Button label="Sign in" onPress={verifyCode} busy={busy === 'verify'} disabled={code.trim().length < 6} />
+                <Button
+                  label="Sign in"
+                  onPress={verifyCode}
+                  busy={busy === 'verify'}
+                  disabled={code.trim().length < 6}
+                />
                 <Button
                   label="Use a different email"
                   variant="secondary"
@@ -181,7 +190,12 @@ export default function SignInScreen() {
                   autoCorrect={false}
                   onSubmitEditing={sendCode}
                 />
-                <Button label="Email me a code" onPress={sendCode} busy={busy === 'send'} disabled={!email.trim()} />
+                <Button
+                  label="Email me a code"
+                  onPress={sendCode}
+                  busy={busy === 'send'}
+                  disabled={!email.trim()}
+                />
               </View>
             )}
 

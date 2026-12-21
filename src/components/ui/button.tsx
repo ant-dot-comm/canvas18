@@ -28,7 +28,8 @@ export function Button({ label, variant = 'primary', busy, disabled, style, ...r
         },
         typeof style === 'function' ? style(state) : style,
       ]}
-      {...rest}>
+      {...rest}
+    >
       {busy ? (
         <ActivityIndicator color={primary ? theme.background : theme.text} />
       ) : (

@@ -1,6 +1,6 @@
 # Canvas18
 
-*Every round is a painting. The course is your canvas, every shot is a stroke.*
+_Every round is a painting. The course is your canvas, every shot is a stroke._
 
 Canvas18 is a fun golf scorecard app for friend groups, tournaments and leagues. It is built with Expo (iOS, Android and web from one codebase) on top of Supabase.
 

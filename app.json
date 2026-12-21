@@ -10,6 +10,7 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.canvas18.app",
+      "appleTeamId": "EXRXAMQMG6",
       "usesAppleSignIn": true
     },
     "android": {

@@ -1,3 +1,13 @@
+# Canvas18
+
+Canvas18 is a playful golf scorecard app for friend groups, tournaments and leagues. Tagline: "Every round is a painting. The course is your canvas, every shot is a stroke."
+
+- **Tone:** fun, not a serious stats tracker. In-app copy uses art and golf double meanings (stroke, rough, draw, fade, gallery, sign your work).
+- **Look:** painted. Paper grain, hand-drawn marks, palette-knife fairways. "Paint first, chrome never."
+- **Backend:** Supabase. Every schema change is a new file in `supabase/migrations/`; never edit an applied migration. Every table has row-level security. Keep `supabase/seed.sql` working on a fresh database.
+- **Not in scope:** handicaps, slope and rating, manual course entry, 6-hole rounds.
+- **Git:** ask before pushing `main`.
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

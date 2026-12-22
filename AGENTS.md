@@ -28,7 +28,7 @@ This is an Expo/React Native app (iOS first, Android and web from the same code)
    - `impeccable` for every UI change (tokens, components, screens, copy): shape before building, critique and polish after.
    - `code-review` (medium) on every change to foundations: `src/ui`, `src/lib`, shared hooks, data layer, migrations. Fix findings or say in the PR why one doesn't apply.
 5. **Definition of done:** `npm run check` passes (format, lint, typecheck, tests), new helpers and hooks have tests, new `ui/` components are in the gallery, `CHANGELOG.md` has an entry, docs are updated if a rule or folder changed.
-6. **Supabase:** every schema change is a new file in `supabase/migrations/`; never edit an applied migration. Every table has row-level security. Keep `supabase/seed.sql` working on a fresh database.
+6. **Supabase:** every schema change is a new file in `supabase/migrations/`; never edit an applied migration. Every table has row-level security. The database enforces every rule the app checks (limits, columns, who may do what), with a test in `supabase/tests/`. Keep `supabase/seed.sql` working on a fresh database.
 7. **Git:** work on a branch, never commit to `main`. Ask before pushing `main`.
 8. **Ask, don't assume:** a question from the owner gets an answer, not a change. Make changes, commits and pushes only when asked.
 
@@ -40,7 +40,8 @@ npx expo start              # dev server
 npx expo run:ios            # development build in the iOS Simulator (needed for native modules)
 npm run check               # format check + lint + typecheck + tests: run before calling anything done
 npm run format              # Prettier, whole repo
-npm test                    # Jest once; npm run test:watch while working
+npm test                    # Jest once (app, then database); npm run test:watch while working
+npm run test:db             # database tests only: migrations, seed, security rules
 ```
 
 ## Expo has changed — do not trust your training data

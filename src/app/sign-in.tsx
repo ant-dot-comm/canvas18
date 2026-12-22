@@ -9,13 +9,14 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { clampText, LIMITS } from '@/lib/helpers/text-rules';
 import { supabase } from '@/lib/supabase';
 
 type Busy = 'apple' | 'google' | 'send' | 'verify' | null;
 
 /** Saves the name Apple shares on the very first sign-in, if the profile has none yet. */
 async function saveAppleName(fullName: AppleAuthentication.AppleAuthenticationFullName | null) {
-  const name = fullName ? AppleAuthentication.formatFullName(fullName).trim() : '';
+  const name = fullName ? clampText(AppleAuthentication.formatFullName(fullName), LIMITS.realName.max) : '';
   const { data } = await supabase.auth.getUser();
   if (!name || !data.user) return;
   await supabase.from('profiles').update({ real_name: name }).eq('id', data.user.id).eq('real_name', '');

@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
-import { nicknameProblem, randomNickname } from '@/lib/nicknames';
+import { cleanText, LIMITS } from '@/lib/helpers/text-rules';
+import { nicknameProblem, randomNickname, realNameProblem } from '@/lib/nicknames';
 
 /** First-run profile setup: real name, nickname, and which one to show. */
 export default function SetupScreen() {
@@ -22,13 +23,17 @@ export default function SetupScreen() {
   const [error, setError] = useState<string | null>(null);
 
   async function save() {
-    const problem = nicknameProblem(nickname);
+    const problem = nicknameProblem(nickname) ?? realNameProblem(realName);
     if (problem) return setError(problem);
-    if (display === 'real' && !realName.trim()) return setError('Add your real name to show it.');
+    if (display === 'real' && !cleanText(realName)) return setError('Add your real name to show it.');
     setSaving(true);
     setError(null);
     try {
-      await updateProfile({ real_name: realName.trim(), nickname: nickname.trim(), name_display: display });
+      await updateProfile({
+        real_name: cleanText(realName),
+        nickname: cleanText(nickname),
+        name_display: display,
+      });
     } catch {
       setError('Couldn\u2019t save your profile. Try again.');
     } finally {
@@ -57,6 +62,7 @@ export default function SetupScreen() {
                 textContentType="name"
                 autoComplete="name"
                 autoCapitalize="words"
+                maxLength={LIMITS.realName.max}
               />
             </View>
 

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { LIMITS } from '@/lib/helpers/text-rules';
 import { NICKNAME_PICKS, randomNickname } from '@/lib/nicknames';
 
 type Props = {
@@ -21,7 +22,7 @@ export function NicknameEditor({ value, onChange }: Props) {
         value={value}
         onChangeText={onChange}
         placeholder="Type your own"
-        maxLength={30}
+        maxLength={LIMITS.nickname.max}
         autoCapitalize="words"
         accessibilityLabel="Nickname"
       />

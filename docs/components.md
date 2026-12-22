@@ -44,7 +44,7 @@ Before writing a new component, check `ui/` and the gallery for one that does th
 A `ui/` component is done when it has:
 
 - [ ] Typed, documented props, with variants as props
-- [ ] Only token-based styles; works in light and dark
+- [ ] Only token-based styles; no light/dark branching (the app has one dark look)
 - [ ] Accessibility: role, label, state (disabled, busy, selected), touch target of at least 44pt
 - [ ] Pressed, disabled and loading states where they apply
 - [ ] An entry in the component gallery showing every variant

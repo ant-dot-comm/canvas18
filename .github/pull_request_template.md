@@ -8,7 +8,7 @@
 
 ## Screenshots
 
-<!-- For anything visual: before and after, light and dark. Delete if not visual. -->
+<!-- For anything visual: before and after, on iPhone and on the iPhone Duo folded and unfolded. Delete if not visual. -->
 
 ## Checklist
 

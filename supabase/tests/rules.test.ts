@@ -136,11 +136,24 @@ describe.each([
     [max + 1, false],
   ])('%d saves: %s', async (value, ok) => {
     expect(
-      await accepts(USERS.gus, `update hole_scores set ${column} = $1 where round_id = $2`, [
-        value,
-        gusRound,
-      ]),
+      // Putts are checked with strokes at their maximum, so only the putts limit is in play.
+      await accepts(
+        USERS.gus,
+        column === 'putts'
+          ? `update hole_scores set strokes = ${LIMITS.strokes.max}, putts = $1 where round_id = $2`
+          : `update hole_scores set ${column} = $1, putts = null where round_id = $2`,
+        [value, gusRound],
+      ),
     ).toBe(ok);
+  });
+});
+
+describe('putts and strokes', () => {
+  // The app says "You can't putt more times than you swing." The database agrees.
+  it('refuses more putts than strokes', async () => {
+    const sql = `update hole_scores set strokes = $1, putts = $2 where round_id = $3`;
+    expect(await accepts(USERS.gus, sql, [3, 4, gusRound])).toBe(false);
+    expect(await accepts(USERS.gus, sql, [4, 4, gusRound])).toBe(true);
   });
 });
 

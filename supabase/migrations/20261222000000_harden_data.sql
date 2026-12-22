@@ -369,3 +369,45 @@ grant select on public.badges to anon;
 -- write access for players until a migration grants the columns.
 alter default privileges in schema public revoke all on tables from anon;
 alter default privileges in schema public revoke insert, update, delete, truncate, references, trigger on tables from authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 6. Score shape, round layout and leftover invites
+-- ---------------------------------------------------------------------------
+
+-- You can't putt more times than you swing.
+alter table public.hole_scores
+  add constraint hole_scores_putts_within_strokes check (putts is null or putts <= strokes);
+
+-- Once a round has scores, its holes (front nine, back nine, all 18) can only
+-- change to a layout that still includes every scored hole.
+create or replace function public.guard_round_layout()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.holes is distinct from old.holes and exists (
+    select 1 from hole_scores s
+    where s.round_id = new.id
+      and s.hole not between (case new.holes when 'back9' then 10 else 1 end)
+                         and (case new.holes when 'front9' then 9 else 18 end)
+  ) then
+    raise exception 'this round already has scores outside that layout' using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.guard_round_layout() from public, anon, authenticated;
+create trigger rounds_guard_layout before update of holes on public.rounds
+  for each row execute function public.guard_round_layout();
+
+-- Invites made under the old, open policy: keep only those the creator could
+-- make today, so a code minted for someone else's group stops working.
+delete from public.invites i
+where (i.kind = 'group' and not exists (
+         select 1 from public.group_members gm join public.players p on p.id = gm.player_id
+         where gm.group_id = i.target_id and p.user_id = i.created_by))
+   or (i.kind = 'event' and not exists (
+         select 1 from public.event_members em join public.players p on p.id = em.player_id
+         where em.event_id = i.target_id and p.user_id = i.created_by and em.role = 'admin'))
+   or (i.kind = 'duel' and not exists (
+         select 1 from public.duels d join public.players p on p.id in (d.challenger_id, d.opponent_id)
+         where d.id = i.target_id and p.user_id = i.created_by))
+   or (i.kind = 'app' and i.target_id is not null);

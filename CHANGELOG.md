@@ -15,6 +15,7 @@ All notable changes to Canvas18 are recorded here. The format follows [Keep a Ch
 - Database lockdown (`supabase/migrations/20261222000000_harden_data.sql`): text and number limits enforced by the database, column permissions so players can only write what the app writes, signed-out visitors can't write anything, and tighter rules for group owners, adding people, round tags, scores, duels, invites and renditions. Rounds are finished with `finish_round()`; once final, scores can be changed (and each change is logged) but not added or removed.
 - Shared limits in `src/lib/helpers/text-rules.ts`, used by the app's checks and matched by the database.
 - Database tests (`npm run test:db`): every migration and the seed run in an in-memory Postgres, and requests that skip the app are tried and must be refused.
+- Putts can never be more than strokes, a round with scores can only switch to a layout that keeps those holes, and invites made under the old open rules are removed.
 
 ### Changed
 

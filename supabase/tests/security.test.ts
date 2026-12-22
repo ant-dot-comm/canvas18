@@ -173,6 +173,22 @@ describe('rounds and scores', () => {
     await expect(as(db, USERS.sam, score(player[USERS.sam], 10))).rejects.toThrow(DENIED);
     await expect(as(db, USERS.sam, score(player[USERS.bea], 5))).rejects.toThrow(DENIED);
   });
+
+  it("refuses switching a round's layout away from holes that already have scores", async () => {
+    // Sam scores hole 5 on a full round, then tries to call it a back nine.
+    const round = `(select id from rounds where scorer_id = auth.uid() and played_on = current_date + 2)`;
+    const setup = `
+      insert into rounds (course_id, holes, played_on) values ('${COURSES.missionPines}', 'full18', current_date + 2);
+      insert into round_players (round_id, player_id) values (${round}, '${player[USERS.sam]}');
+      insert into hole_scores (round_id, player_id, hole, strokes) values (${round}, '${player[USERS.sam]}', 5, 4);`;
+
+    await expect(
+      as(db, USERS.sam, `${setup} update rounds set holes = 'back9' where id = ${round}`),
+    ).rejects.toThrow(/outside that layout/);
+    await expect(
+      as(db, USERS.sam, `${setup} update rounds set holes = 'front9' where id = ${round} returning id`),
+    ).resolves.toHaveLength(1);
+  });
 });
 
 describe('server-only tables', () => {

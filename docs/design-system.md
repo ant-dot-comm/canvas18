@@ -12,14 +12,14 @@ Canvas18 looks painted: paper grain, hand-drawn marks, palette-knife fairways. "
 
 Tokens are plain TypeScript objects, grouped by kind, with light and dark values where they differ:
 
-| Group     | Examples                                           | Notes                                                                                                                           |
-| --------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `color`   | `paper`, `ink`, `fairway`, `rough`, `sand`, `flag` | Named for what they are in the painting, not "primary/secondary". Semantic aliases (`text`, `surface`, `accent`) point at them. |
-| `type`    | `display`, `title`, `body`, `label`, `score`       | Family, size, line height and weight together.                                                                                  |
-| `space`   | `xs`…`xl`                                          | 4pt base.                                                                                                                       |
-| `radius`  | `soft`, `brush`, `pill`                            |                                                                                                                                 |
-| `motion`  | `quick`, `settle`                                  | Durations and easing; respect Reduce Motion.                                                                                    |
-| `texture` | `paperGrain`, `brushEdge`                          | Image or SVG assets used by `Surface` and painted components.                                                                   |
+| Group     | Examples                                                | Notes                                                                                                                           |
+| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `color`   | `paper`, `ink`, `fairway`, `sky`, `sand`, `flag`, `sun` | Named for what they are in the painting, not "primary/secondary". Semantic aliases (`text`, `surface`, `accent`) point at them. |
+| `type`    | `display`, `title`, `body`, `label`, `score`            | Family, size, line height and weight together.                                                                                  |
+| `space`   | `xs`…`xl`                                               | 4pt base.                                                                                                                       |
+| `radius`  | `soft`, `brush`, `pill`                                 |                                                                                                                                 |
+| `motion`  | `quick`, `settle`                                       | Durations and easing; respect Reduce Motion.                                                                                    |
+| `texture` | `paperGrain`, `brushEdge`                               | Image or SVG assets used by `Surface` and painted components.                                                                   |
 
 ## The gallery
 

@@ -1,6 +1,8 @@
 # Design system
 
-Canvas18 looks painted: paper grain, hand-drawn marks, palette-knife fairways. "Paint first, chrome never." The design system is how that look stays consistent from the first button to the last screen.
+Canvas18 looks painted: hand-drawn marks and palette-knife fairways on deep green surfaces, with light lettering on top. "Paint first, chrome never."
+
+**One look, no modes.** The app is always dark surfaces with a light foreground. There is no light mode and no dark-mode switch, and it ignores the phone's appearance setting. `paper` is still a token for the rare light surface (a card or a share image), not a theme. The design system is how that look stays consistent from the first button to the last screen.
 
 ## Source of truth
 
@@ -10,7 +12,7 @@ Canvas18 looks painted: paper grain, hand-drawn marks, palette-knife fairways. "
 
 ## Tokens
 
-Tokens are plain TypeScript objects, grouped by kind, with light and dark values where they differ:
+Tokens are plain TypeScript objects, grouped by kind. Each token has one value, because there's only one look:
 
 | Group     | Examples                                                | Notes                                                                                                                           |
 | --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,7 +25,7 @@ Tokens are plain TypeScript objects, grouped by kind, with light and dark values
 
 ## The gallery
 
-`/dev/gallery` is a development-only route that renders every `ui/` component in every variant, in light and dark. It's how components get reviewed in the simulator and on a phone, and it's the page `impeccable` critiques. It's not included in store builds.
+`/dev/gallery` is a development-only route that renders every `ui/` component in every variant and state. It's how components get reviewed in the simulator and on a phone, and it's the page `impeccable` critiques. It's not included in store builds.
 
 ## Working with `impeccable`
 

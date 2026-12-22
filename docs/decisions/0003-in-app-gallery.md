@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-21 · **Status:** accepted
 
-**Context.** Components need to be reviewed on their own, in every variant, light and dark. Storybook is the usual tool, but on Expo/React Native it's an extra app with its own config that tends to break on SDK upgrades.
+**Context.** Components need to be reviewed on their own, in every variant and state. Storybook is the usual tool, but on Expo/React Native it's an extra app with its own config that tends to break on SDK upgrades.
 
 **Decision.** Build a development-only `/dev/gallery` route that renders every `ui/` component in every variant. Figma holds the matching design reference.
 

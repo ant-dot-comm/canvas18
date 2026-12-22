@@ -19,11 +19,11 @@ function expectSql(fragment: string) {
 
 describe('app rules match the database', () => {
   it.each([
-    ['nickname', 'char_length(btrim(nickname)) between'],
-    ['playerName', 'char_length(btrim(name)) between'],
-    ['groupName', 'char_length(btrim(name)) between'],
-    ['eventName', 'char_length(btrim(name)) between'],
-    ['renditionStyle', 'char_length(btrim(style)) between'],
+    ['nickname', 'char_length(public.clean_text(nickname)) between'],
+    ['playerName', 'char_length(public.clean_text(name)) between'],
+    ['groupName', 'char_length(public.clean_text(name)) between'],
+    ['eventName', 'char_length(public.clean_text(name)) between'],
+    ['renditionStyle', 'char_length(public.clean_text(style)) between'],
   ] as const)('%s length', (field, sql) => {
     const { min, max } = TEXT_LIMITS[field];
     expectSql(`${sql} ${min} and ${max}`);

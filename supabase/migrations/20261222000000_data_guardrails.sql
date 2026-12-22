@@ -12,28 +12,60 @@
 -- (src/lib/__tests__/rules-match-db.test.ts) fails if the two drift apart.
 
 -- ---------------------------------------------------------------------------
+-- 0. clean_text: trims the same characters as JavaScript's String.trim()
+--    (ASCII whitespace plus Unicode spaces), so "blank" means the same thing
+--    in the app and the database. Postgres btrim() only strips plain spaces.
+-- ---------------------------------------------------------------------------
+
+create or replace function public.clean_text(t text)
+returns text language sql immutable parallel safe set search_path = '' as $fn$
+  select regexp_replace(t, E'^[\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+|[\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$', '', 'g')
+$fn$;
+
+-- Tidy rows written before these rules, so the constraints below can apply.
+update public.profiles set real_name = left(public.clean_text(real_name), 80)
+  where real_name <> left(public.clean_text(real_name), 80);
+update public.profiles set nickname = case
+    when char_length(public.clean_text(nickname)) < 2 then ''
+    else left(public.clean_text(nickname), 30) end
+  where nickname <> '' and nickname <> left(public.clean_text(nickname), 30)
+     or (nickname <> '' and char_length(public.clean_text(nickname)) < 2);
+update public.players set name = coalesce(nullif(left(public.clean_text(name), 80), ''), 'Player')
+  where name <> coalesce(nullif(left(public.clean_text(name), 80), ''), 'Player');
+
+-- Invites minted through the old open policy: keep only those whose creator
+-- can invite to that group or event.
+delete from public.invites i
+where (i.kind = 'group' and not exists (
+         select 1 from public.group_members gm join public.players p on p.id = gm.player_id
+         where gm.group_id = i.target_id and p.user_id = i.created_by and gm.role in ('owner', 'admin')))
+   or (i.kind = 'event' and not exists (
+         select 1 from public.event_members em join public.players p on p.id = em.player_id
+         where em.event_id = i.target_id and p.user_id = i.created_by and em.role = 'admin'));
+
+-- ---------------------------------------------------------------------------
 -- 1. Value rules
 -- ---------------------------------------------------------------------------
 
 alter table public.profiles
   add constraint profiles_nickname_shape check (
-    nickname = '' or (nickname = btrim(nickname) and char_length(btrim(nickname)) between 2 and 30)
+    nickname = '' or (nickname = public.clean_text(nickname) and char_length(public.clean_text(nickname)) between 2 and 30)
   ),
   add constraint profiles_real_name_shape check (
-    real_name = btrim(real_name) and char_length(real_name) <= 80
+    real_name = public.clean_text(real_name) and char_length(real_name) <= 80
   ),
   add constraint profiles_avatar_url_length check (char_length(avatar_url) <= 2048);
 
 alter table public.players
-  add constraint players_name_shape check (char_length(btrim(name)) between 1 and 80);
+  add constraint players_name_shape check (char_length(public.clean_text(name)) between 1 and 80);
 
 alter table public.groups
-  add constraint groups_name_shape check (char_length(btrim(name)) between 1 and 60),
+  add constraint groups_name_shape check (char_length(public.clean_text(name)) between 1 and 60),
   add constraint groups_description_length check (char_length(description) <= 280),
   add constraint groups_avatar_url_length check (char_length(avatar_url) <= 2048);
 
 alter table public.events
-  add constraint events_name_shape check (char_length(btrim(name)) between 1 and 80),
+  add constraint events_name_shape check (char_length(public.clean_text(name)) between 1 and 80),
   add constraint events_format_known check (
     format in ('stroke', 'stableford', 'match', 'scramble', 'best_ball', 'skins')
   ),
@@ -60,7 +92,7 @@ alter table public.duels
   add constraint duels_not_yourself check (opponent_id is null or opponent_id <> challenger_id);
 
 alter table public.renditions
-  add constraint renditions_style_shape check (char_length(btrim(style)) between 1 and 40),
+  add constraint renditions_style_shape check (char_length(public.clean_text(style)) between 1 and 40),
   add constraint renditions_image_path_length check (char_length(image_path) <= 512);
 
 alter table public.invites
@@ -94,7 +126,7 @@ grant update (role) on public.group_members to authenticated;
 
 grant insert (kind, group_id, name, format, scoring, rounds_counted, starts_on, ends_on, status, settings, created_by)
   on public.events to authenticated;
-grant update (name, format, scoring, rounds_counted, starts_on, ends_on, status, settings, settled_at)
+grant update (name, format, scoring, rounds_counted, starts_on, ends_on, status, settings)
   on public.events to authenticated;
 
 grant insert (event_id, player_id, role, team) on public.event_members to authenticated;
@@ -192,13 +224,20 @@ create policy "hole_scores: scorer writes" on public.hole_scores for all
     and exists (select 1 from round_players rp where rp.round_id = hole_scores.round_id and rp.player_id = hole_scores.player_id)
   );
 
--- Duels: the opponent must be a real, active account.
+-- Duels: the opponent must be a real, active account. The check runs as a
+-- definer function because people found through search_players() aren't
+-- visible to the challenger yet.
+create or replace function public.is_active_account_player(p uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from players where id = p and user_id is not null and not is_former)
+$$;
+revoke execute on function public.is_active_account_player(uuid) from public, anon;
+grant execute on function public.is_active_account_player(uuid) to authenticated;
+
 drop policy "duels: challenge" on public.duels;
 create policy "duels: challenge" on public.duels for insert with check (
   challenger_id = public.my_player_id()
-  and (opponent_id is null or exists (
-    select 1 from players p where p.id = opponent_id and p.user_id is not null and not p.is_former
-  ))
+  and (opponent_id is null or public.is_active_account_player(opponent_id))
 );
 drop policy "duels: involved update" on public.duels;
 create policy "duels: involved update" on public.duels for update
@@ -258,12 +297,78 @@ create trigger hole_scores_fit_round before insert or update on public.hole_scor
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
-declare full_name text := left(btrim(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', '')), 80);
+declare full_name text := public.clean_text(left(public.clean_text(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', '')), 80));
 begin
-  insert into profiles (id, real_name) values (new.id, btrim(full_name));
+  insert into profiles (id, real_name) values (new.id, full_name);
   insert into players (user_id, name, created_by)
-  values (new.id, coalesce(nullif(btrim(full_name), ''), 'New player'), new.id);
+  values (new.id, coalesce(nullif(full_name, ''), 'New player'), new.id);
   return new;
 end;
 $$;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 5. Status changes. Direct API calls (role anon or authenticated) may only
+--    make the moves a player can make in the app. Database functions run as
+--    their owner, so settle and claim functions are not limited by this.
+-- ---------------------------------------------------------------------------
+
+create or replace function public.guard_duel_status()
+returns trigger language plpgsql set search_path = public as $$
+declare me uuid := public.my_player_id();
+begin
+  if current_user not in ('anon', 'authenticated') or new.status = old.status then
+    return new;
+  end if;
+  if old.status = 'pending' and new.status in ('accepted', 'declined') and me = old.opponent_id then
+    return new;
+  end if;
+  if old.status in ('pending', 'accepted') and new.status = 'canceled' and me = old.challenger_id then
+    return new;
+  end if;
+  raise exception 'a duel can''t go from % to % that way', old.status, new.status using errcode = 'check_violation';
+end;
+$$;
+revoke execute on function public.guard_duel_status() from public, anon, authenticated;
+create trigger duels_guard_status before update on public.duels
+  for each row execute function public.guard_duel_status();
+
+create or replace function public.guard_event_status()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user in ('anon', 'authenticated') and new.status is distinct from old.status
+     and (new.status = 'settled' or old.status in ('settled', 'canceled')) then
+    raise exception 'events are settled by the app, not by hand' using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.guard_event_status() from public, anon, authenticated;
+create trigger events_guard_status before update on public.events
+  for each row execute function public.guard_event_status();
+
+-- Rounds: a final round stays final (edits after that are logged in
+-- score_edits), and a round's holes or course can't change in a way that
+-- strands scores already entered.
+create or replace function public.guard_round_update()
+returns trigger language plpgsql set search_path = public as $$
+declare c_holes smallint;
+begin
+  if current_user in ('anon', 'authenticated') and old.status = 'final' and new.status <> 'final' then
+    raise exception 'a finished round can''t be reopened' using errcode = 'check_violation';
+  end if;
+  if new.holes is distinct from old.holes or new.course_id is distinct from old.course_id then
+    select hole_count into c_holes from courses where id = new.course_id;
+    if exists (
+      select 1 from hole_scores s where s.round_id = new.id and (
+        (new.holes = 'front9' and s.hole > 9) or (new.holes = 'back9' and s.hole < 10) or s.hole > c_holes)
+    ) then
+      raise exception 'this round already has scores for holes outside that layout' using errcode = 'check_violation';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.guard_round_update() from public, anon, authenticated;
+create trigger rounds_guard_update before update on public.rounds
+  for each row execute function public.guard_round_update();

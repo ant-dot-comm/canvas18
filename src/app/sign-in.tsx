@@ -9,16 +9,25 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { TEXT_LIMITS } from '@/lib/rules';
 import { supabase } from '@/lib/supabase';
 
 type Busy = 'apple' | 'google' | 'send' | 'verify' | null;
 
 /** Saves the name Apple shares on the very first sign-in, if the profile has none yet. */
 async function saveAppleName(fullName: AppleAuthentication.AppleAuthenticationFullName | null) {
-  const name = fullName ? AppleAuthentication.formatFullName(fullName).trim() : '';
+  // Capped to the database limit, so a very long name is shortened instead of rejected.
+  const full = fullName ? AppleAuthentication.formatFullName(fullName).trim() : '';
+  const name = full.slice(0, TEXT_LIMITS.realName.max).trim();
   const { data } = await supabase.auth.getUser();
   if (!name || !data.user) return;
-  await supabase.from('profiles').update({ real_name: name }).eq('id', data.user.id).eq('real_name', '');
+  const { error } = await supabase
+    .from('profiles')
+    .update({ real_name: name })
+    .eq('id', data.user.id)
+    .eq('real_name', '');
+  // Not fatal: sign-in worked, and the person can add their name on the next screen.
+  if (error) console.warn('Could not save the name Apple shared', error.message);
 }
 
 export default function SignInScreen() {

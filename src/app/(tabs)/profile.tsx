@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
+import { TEXT_LIMITS, textProblem } from '@/lib/rules';
 import { nicknameProblem } from '@/lib/nicknames';
 
 export default function ProfileScreen() {
@@ -28,6 +29,8 @@ export default function ProfileScreen() {
   async function save() {
     const problem = nicknameProblem(nickname);
     if (problem) return setMessage({ text: problem, error: true });
+    const nameProblem = textProblem('realName', realName, 'Your real name');
+    if (nameProblem) return setMessage({ text: nameProblem, error: true });
     if (display === 'real' && !realName.trim())
       return setMessage({ text: 'Add your real name to show it.', error: true });
     setSaving(true);
@@ -61,6 +64,7 @@ export default function ProfileScreen() {
               <TextField
                 value={realName}
                 onChangeText={setRealName}
+                maxLength={TEXT_LIMITS.realName.max}
                 autoCapitalize="words"
                 textContentType="name"
               />

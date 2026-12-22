@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from '@/lib/rules';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -21,7 +22,7 @@ export function NicknameEditor({ value, onChange }: Props) {
         value={value}
         onChangeText={onChange}
         placeholder="Type your own"
-        maxLength={30}
+        maxLength={TEXT_LIMITS.nickname.max}
         autoCapitalize="words"
         accessibilityLabel="Nickname"
       />

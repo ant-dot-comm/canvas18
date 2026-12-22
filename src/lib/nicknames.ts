@@ -1,3 +1,5 @@
+import { TEXT_LIMITS } from '@/lib/rules';
+
 // Nicknames blend art and golf. Players can pick a ready-made one, shuffle for a
 // random combination, or type their own.
 
@@ -67,7 +69,8 @@ export function randomNickname(): string {
 /** Trims a typed nickname and checks it. Returns an error message, or null when it's fine. */
 export function nicknameProblem(raw: string): string | null {
   const name = raw.trim();
-  if (name.length < 2) return 'Nicknames need at least 2 characters.';
-  if (name.length > 30) return 'Keep it to 30 characters or fewer.';
+  const { min, max } = TEXT_LIMITS.nickname;
+  if (name.length < min) return `Nicknames need at least ${min} characters.`;
+  if (name.length > max) return `Keep it to ${max} characters or fewer.`;
   return null;
 }

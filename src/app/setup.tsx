@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
+import { TEXT_LIMITS, textProblem } from '@/lib/rules';
 import { nicknameProblem, randomNickname } from '@/lib/nicknames';
 
 /** First-run profile setup: real name, nickname, and which one to show. */
@@ -24,6 +25,8 @@ export default function SetupScreen() {
   async function save() {
     const problem = nicknameProblem(nickname);
     if (problem) return setError(problem);
+    const nameProblem = textProblem('realName', realName, 'Your real name');
+    if (nameProblem) return setError(nameProblem);
     if (display === 'real' && !realName.trim()) return setError('Add your real name to show it.');
     setSaving(true);
     setError(null);
@@ -53,6 +56,7 @@ export default function SetupScreen() {
               <TextField
                 value={realName}
                 onChangeText={setRealName}
+                maxLength={TEXT_LIMITS.realName.max}
                 placeholder="First and last name"
                 textContentType="name"
                 autoComplete="name"

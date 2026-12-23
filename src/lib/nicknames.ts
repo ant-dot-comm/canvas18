@@ -1,6 +1,8 @@
 // Nicknames blend art and golf. Players can pick a ready-made one, shuffle for a
 // random combination, or type their own.
 
+import { charCount, cleanText, LIMITS } from '@/lib/helpers/text-rules';
+
 /** Ready-made nicknames for the pick list. */
 export const NICKNAME_PICKS = [
   'Fairway Frida',
@@ -64,10 +66,18 @@ export function randomNickname(): string {
   return `${pick(FIRST)} ${pick(SECOND)}`;
 }
 
-/** Trims a typed nickname and checks it. Returns an error message, or null when it's fine. */
+/** Cleans a typed nickname and checks it. Returns an error message, or null when it's fine. */
 export function nicknameProblem(raw: string): string | null {
-  const name = raw.trim();
-  if (name.length < 2) return 'Nicknames need at least 2 characters.';
-  if (name.length > 30) return 'Keep it to 30 characters or fewer.';
+  const length = charCount(cleanText(raw));
+  if (length < LIMITS.nickname.min) return `Nicknames need at least ${LIMITS.nickname.min} characters.`;
+  if (length > LIMITS.nickname.max) return `Keep it to ${LIMITS.nickname.max} characters or fewer.`;
+  return null;
+}
+
+/** Checks a typed real name (it may be empty). Returns an error message, or null when it's fine. */
+export function realNameProblem(raw: string): string | null {
+  if (charCount(cleanText(raw)) > LIMITS.realName.max) {
+    return `Keep your name to ${LIMITS.realName.max} characters or fewer.`;
+  }
   return null;
 }

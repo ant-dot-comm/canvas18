@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
-import { nicknameProblem } from '@/lib/nicknames';
+import { cleanText, LIMITS } from '@/lib/helpers/text-rules';
+import { nicknameProblem, realNameProblem } from '@/lib/nicknames';
 
 export default function ProfileScreen() {
   const { profile, session, updateProfile, signOut } = useAuth();
@@ -21,19 +22,23 @@ export default function ProfileScreen() {
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
 
   const changed =
-    realName.trim() !== (profile?.real_name ?? '') ||
-    nickname.trim() !== (profile?.nickname ?? '') ||
+    cleanText(realName) !== (profile?.real_name ?? '') ||
+    cleanText(nickname) !== (profile?.nickname ?? '') ||
     display !== profile?.name_display;
 
   async function save() {
-    const problem = nicknameProblem(nickname);
+    const problem = nicknameProblem(nickname) ?? realNameProblem(realName);
     if (problem) return setMessage({ text: problem, error: true });
-    if (display === 'real' && !realName.trim())
+    if (display === 'real' && !cleanText(realName))
       return setMessage({ text: 'Add your real name to show it.', error: true });
     setSaving(true);
     setMessage(null);
     try {
-      await updateProfile({ real_name: realName.trim(), nickname: nickname.trim(), name_display: display });
+      await updateProfile({
+        real_name: cleanText(realName),
+        nickname: cleanText(nickname),
+        name_display: display,
+      });
       setMessage({ text: 'Saved. Fresh coat of paint.' });
     } catch {
       setMessage({ text: 'Couldn\u2019t save. Try again.', error: true });
@@ -42,7 +47,7 @@ export default function ProfileScreen() {
     }
   }
 
-  const shownAs = display === 'real' && realName.trim() ? realName.trim() : nickname.trim();
+  const shownAs = display === 'real' && cleanText(realName) ? cleanText(realName) : cleanText(nickname);
 
   return (
     <ThemedView style={styles.fill}>
@@ -62,6 +67,7 @@ export default function ProfileScreen() {
                 value={realName}
                 onChangeText={setRealName}
                 autoCapitalize="words"
+                maxLength={LIMITS.realName.max}
                 textContentType="name"
               />
             </View>

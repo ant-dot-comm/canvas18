@@ -1,8 +1,10 @@
 # Design system
 
-Canvas18 looks painted: hand-drawn marks and palette-knife fairways on deep green surfaces, with light lettering on top. "Paint first, chrome never."
+Canvas18 looks painted, like sculpted palette-knife paint: a deep green painted ground, with cream paint cards, buttons and the tab bar raised on top of it. "Paint first, chrome never."
 
-**One look, no modes.** The app is always dark surfaces with a light foreground. There is no light mode and no dark-mode switch, and it ignores the phone's appearance setting. `paper` is still a token for the rare light surface (a card or a share image), not a theme. The design system is how that look stays consistent from the first button to the last screen.
+**One look, no modes.** Deep green ground, cream (`paper`) paint as the main surface for cards and the tab bar, and raised pieces cast soft shadows onto the ground. Text can sit directly on paint. There is no light mode and no dark-mode switch, and the app ignores the phone's appearance setting.
+
+The design system is how that look stays consistent from the first button to the last screen.
 
 ## Source of truth
 
@@ -19,6 +21,7 @@ Tokens are plain TypeScript objects, grouped by kind. Each token has one value, 
 | `color`   | `paper`, `ink`, `fairway`, `sky`, `sand`, `flag`, `sun` | Named for what they are in the painting, not "primary/secondary". Semantic aliases (`text`, `surface`, `accent`) point at them. |
 | `type`    | `display`, `title`, `body`, `label`, `score`            | Family, size, line height and weight together.                                                                                  |
 | `space`   | `xs`…`xl`                                               | 4pt base.                                                                                                                       |
+| `shadow`  | `raised`, `lifted`                                      | Shadows that raised paint pieces cast onto the ground.                                                                          |
 | `radius`  | `soft`, `brush`, `pill`                                 |                                                                                                                                 |
 | `motion`  | `quick`, `settle`                                       | Durations and easing; respect Reduce Motion.                                                                                    |
 | `texture` | `paperGrain`, `brushEdge`                               | Image or SVG assets used by `Surface` and painted components.                                                                   |

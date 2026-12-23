@@ -16,7 +16,7 @@ All notable changes to Canvas18 are recorded here. The format follows [Keep a Ch
 ### Changed
 
 - Formatted the codebase with Prettier. No behaviour changes.
-- One dark look: the app always uses dark surfaces with a light foreground, ignoring the phone's light or dark setting (decision 0004). Docs and the PR template no longer ask for light and dark checks.
+- One look: a deep green painted ground with cream paint cards and tab bar that cast shadows, ignoring the phone's light or dark setting (decision 0004). Docs and the PR template no longer ask for light and dark checks.
 
 ## Before this changelog
 

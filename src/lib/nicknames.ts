@@ -18,13 +18,41 @@ export const NICKNAME_PICKS = [
 ] as const;
 
 const FIRST = [
-  'Abstract', 'Brushy', 'Canvas', 'Chalky', 'Cubist', 'Dabbing', 'Easel', 'Fresco',
-  'Gallery', 'Gilded', 'Impasto', 'Inky', 'Pastel', 'Sketchy', 'Splashy', 'Watercolor',
+  'Abstract',
+  'Brushy',
+  'Canvas',
+  'Chalky',
+  'Cubist',
+  'Dabbing',
+  'Easel',
+  'Fresco',
+  'Gallery',
+  'Gilded',
+  'Impasto',
+  'Inky',
+  'Pastel',
+  'Sketchy',
+  'Splashy',
+  'Watercolor',
 ] as const;
 
 const SECOND = [
-  'Birdie', 'Bogey', 'Chipper', 'Divot', 'Draw', 'Eagle', 'Fade', 'Flagstick',
-  'Gimme', 'Mulligan', 'Putter', 'Sandbagger', 'Shank', 'Slice', 'Tee Box', 'Wedge',
+  'Birdie',
+  'Bogey',
+  'Chipper',
+  'Divot',
+  'Draw',
+  'Eagle',
+  'Fade',
+  'Flagstick',
+  'Gimme',
+  'Mulligan',
+  'Putter',
+  'Sandbagger',
+  'Shank',
+  'Slice',
+  'Tee Box',
+  'Wedge',
 ] as const;
 
 function pick<T>(list: readonly T[]): T {

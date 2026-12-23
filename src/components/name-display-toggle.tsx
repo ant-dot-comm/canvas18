@@ -27,7 +27,8 @@ export function NameDisplayToggle({ value, onChange }: Props) {
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(option.value)}
-            style={[styles.option, selected && { backgroundColor: theme.background }]}>
+            style={[styles.option, selected && { backgroundColor: theme.background }]}
+          >
             <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
               {option.label}
             </ThemedText>

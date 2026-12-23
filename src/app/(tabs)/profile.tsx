@@ -28,7 +28,8 @@ export default function ProfileScreen() {
   async function save() {
     const problem = nicknameProblem(nickname);
     if (problem) return setMessage({ text: problem, error: true });
-    if (display === 'real' && !realName.trim()) return setMessage({ text: 'Add your real name to show it.', error: true });
+    if (display === 'real' && !realName.trim())
+      return setMessage({ text: 'Add your real name to show it.', error: true });
     setSaving(true);
     setMessage(null);
     try {
@@ -57,7 +58,12 @@ export default function ProfileScreen() {
 
             <View style={styles.section}>
               <ThemedText type="smallBold">Real name</ThemedText>
-              <TextField value={realName} onChangeText={setRealName} autoCapitalize="words" textContentType="name" />
+              <TextField
+                value={realName}
+                onChangeText={setRealName}
+                autoCapitalize="words"
+                textContentType="name"
+              />
             </View>
 
             <View style={styles.section}>
@@ -74,7 +80,11 @@ export default function ProfileScreen() {
             </View>
 
             {message && (
-              <ThemedText type="small" style={message.error ? styles.error : undefined} accessibilityRole="alert">
+              <ThemedText
+                type="small"
+                style={message.error ? styles.error : undefined}
+                accessibilityRole="alert"
+              >
                 {message.text}
               </ThemedText>
             )}
